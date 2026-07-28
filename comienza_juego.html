@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comienza el Juego</title>
+  <!-- Fuente Retro Pixel Art -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0f0f1b;
+      --panel-bg: #1a1a2e;
+      --border-color: #e94560;
+      --accent-yellow: #f9d342;
+      --text-color: #ffffff;
+      --sub-text: #a0a0c0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .game-card {
+      background-color: var(--panel-bg);
+      border: 4px solid var(--border-color);
+      box-shadow: 0 0 20px rgba(233, 69, 96, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.8);
+      padding: 25px;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .header {
+      border-bottom: 3px dashed var(--border-color);
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 0.95rem;
+      color: var(--accent-yellow);
+      text-shadow: 2px 2px #000;
+      line-height: 1.4;
+    }
+
+    p {
+      font-size: 0.65rem;
+      color: var(--sub-text);
+      line-height: 1.8;
+      margin-bottom: 25px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--border-color);
+      border: none;
+      color: white;
+      font-size: 0.75rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #900c3f;
+      transition: all 0.1s;
+    }
+
+    .btn:hover {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #900c3f;
+    }
+
+    .btn:disabled {
+      background: #555;
+      box-shadow: 0 4px 0 #222;
+      cursor: not-allowed;
+    }
+
+    #estado {
+      margin-top: 20px;
+      font-size: 0.6rem;
+      line-height: 1.6;
+    }
+
+    .error {
+      color: #ff4d4d;
+    }
+
+    .success {
+      color: #4ecc71;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    <div class="header">
+      <div class="title">🎮 MISIÓN: NIVEL 1</div>
+    </div>
+
+    <p>Para cargar el mapa del mundo y desplegar a tu personaje, presiona el botón a continuación.</p>
+
+    <button id="btn" class="btn" onclick="iniciarJuego()">COMIENZA EL JUEGO</button>
+
+    <div id="estado"></div>
+  </div>
+
+  <script>
+    function iniciarJuego() {
+      const estadoDiv = document.getElementById("estado");
+      const btn = document.getElementById("btn");
+
+      estadoDiv.className = "";
+      estadoDiv.textContent = "⚡ Cargando mapa de misión...";
+      btn.disabled = true;
+
+      if ("geolocation" in navigator) {
+        const opciones = {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        };
+
+        navigator.geolocation.getCurrentPosition(exito, error, opciones);
+      } else {
+        estadoDiv.className = "error";
+        estadoDiv.textContent = "❌ Tu dispositivo no soporta el mapa de juego.";
+        btn.disabled = false;
+      }
+    }
+
+    function exito(posicion) {
+      const lat = posicion.coords.latitude;
+      const lon = posicion.coords.longitude;
+      const estadoDiv = document.getElementById("estado");
+
+      estadoDiv.className = "success";
+      estadoDiv.textContent = "⚔️ ¡Mapa cargado! Iniciando aventura...";
+
+      const urlGoogleMaps = `https://www.google.com/maps?q=${lat},${lon}`;
+      const mensaje = encodeURIComponent(`¡Comenzó el juego! Mi posición en el mapa es: ${urlGoogleMaps}`);
+
+      setTimeout(() => {
+        window.location.href = `https://api.whatsapp.com/send?text=${mensaje}`;
+      }, 1200);
+    }
+
+    function error(err) {
+      const estadoDiv = document.getElementById("estado");
+      const btn = document.getElementById("btn");
+      btn.disabled = false;
+      estadoDiv.className = "error";
+      
+      switch(err.code) {
+        case err.PERMISSION_DENIED:
+          estadoDiv.textContent = "❌ Acceso al mapa denegado. Permítelo para iniciar la misión.";
+          break;
+        case err.POSITION_UNAVAILABLE:
+          estadoDiv.textContent = "❌ Señal GPS no encontrada.";
+          break;
+        case err.TIMEOUT:
+          estadoDiv.textContent = "❌ Tiempo de espera agotado. Inténtalo de nuevo.";
+          break;
+        default:
+          estadoDiv.textContent = "❌ Error al cargar la zona de juego.";
+          break;
+      }
+    }
+  </script>
+
+</body>
+</html>
